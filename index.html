@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFM Chấm công</title>
+<meta charset="utf-8">
+<style>
+  :root { --xanh:#1f4e79; --xanh2:#2e75b6; --ok:#1e8e3e; --loi:#d93025; --vang:#f9ab00; --nen:#f2f5f9; --the:#fff; --chu:#1d2733; --phu:#5f6b7a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--nen); color:var(--chu); font-size:16px; }
+  header { background:var(--xanh); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; margin:0; }
+  header button { background:transparent; color:#fff; border:1px solid #ffffff88; border-radius:8px; padding:6px 10px; font-size:13px; }
+  main { padding:16px; max-width:480px; margin:0 auto; }
+  .the { background:var(--the); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px #0000001a; }
+  .gio { font-size:40px; font-weight:700; text-align:center; letter-spacing:1px; }
+  .ngay { text-align:center; color:var(--phu); margin-top:2px; }
+  label { display:block; font-size:14px; color:var(--phu); margin:10px 0 4px; }
+  input, textarea, select { width:100%; padding:12px; font-size:16px; border:1px solid #c9d2dd; border-radius:10px; background:#fff; }
+  .nut { display:block; width:100%; padding:14px; font-size:17px; font-weight:600; border:0; border-radius:12px; color:#fff; background:var(--xanh2); margin-top:12px; }
+  .nut:disabled { background:#aab4c0; }
+  .nut.vao { background:var(--ok); } .nut.ra { background:#c5221f; }
+  .nut.phu { background:#fff; color:var(--xanh2); border:1px solid var(--xanh2); }
+  .hang { display:flex; gap:10px; } .hang > * { flex:1; }
+  .dk { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #eef1f5; }
+  .dk:last-child { border-bottom:0; }
+  .dk .icon { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; background:#aab4c0; flex:none; }
+  .dk.ok .icon { background:var(--ok); } .dk.loi .icon { background:var(--loi); }
+  .dk .nd { flex:1; } .dk .nd b { display:block; font-size:15px; } .dk .nd span { font-size:13px; color:var(--phu); }
+  .dk button { padding:8px 12px; border-radius:8px; border:1px solid var(--xanh2); background:#fff; color:var(--xanh2); font-size:14px; }
+  #xemAnh { width:100%; border-radius:12px; margin-top:10px; display:none; }
+  .tt { display:flex; justify-content:space-around; text-align:center; }
+  .tt div b { display:block; font-size:22px; } .tt div span { font-size:13px; color:var(--phu); }
+  .tab { display:flex; background:#e3e9f1; border-radius:12px; padding:4px; margin-bottom:14px; }
+  .tab button { flex:1; padding:10px; border:0; background:transparent; border-radius:9px; font-size:15px; color:var(--phu); }
+  .tab button.on { background:#fff; color:var(--xanh); font-weight:600; box-shadow:0 1px 2px #0000001a; }
+  .tb { padding:12px 14px; border-radius:10px; margin-bottom:14px; font-size:15px; display:none; }
+  .tb.ok { background:#e6f4ea; color:#0d652d; display:block; } .tb.loi { background:#fce8e6; color:#a50e0e; display:block; }
+  .tb.chu { background:#fef7e0; color:#7a5200; display:block; }
+  .phieu { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eef1f5; font-size:14px; }
+  .nhan { padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; }
+  .nhan.cho { background:#fef7e0; color:#7a5200; } .nhan.duyet { background:#e6f4ea; color:#0d652d; } .nhan.tc { background:#fce8e6; color:#a50e0e; }
+  .an { display:none !important; }
+  .nho { font-size:13px; color:var(--phu); }
+  .cam { position:fixed; inset:0; background:#000; z-index:8; display:flex; flex-direction:column; gap:12px; padding:20px 16px; }
+  .cam.an { display:none; }
+  .cam-khung { position:relative; flex:1; border-radius:14px; overflow:hidden; max-width:480px; width:100%; margin:0 auto; }
+  .cam-khung video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+  .cam-oval { position:absolute; left:50%; top:44%; width:62%; aspect-ratio:3/4; transform:translate(-50%,-50%); border:3px dashed #ffffffd9; border-radius:50%; pointer-events:none; }
+  .cam p { color:#e8efed; text-align:center; margin:0; font-size:14px; }
+  .cam .hang { max-width:480px; width:100%; margin:0 auto; }
+  .cho-xu-ly { position:fixed; inset:0; background:#0006; display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; z-index:9; }
+</style>
+</head>
+<body>
+<header><h1>CFM Chấm công</h1><button id="btnThoat" class="an" onclick="dangXuat()">Đăng xuất</button></header>
+<main>
+  <div id="thongBao" class="tb"></div>
+
+  <!-- ĐĂNG NHẬP -->
+  <section id="mhDangNhap" class="an">
+    <div class="the">
+      <label>Mã nhân viên</label><input id="iMa" autocapitalize="characters" placeholder="VD: NV01">
+      <label>Mã PIN</label><input id="iPin" type="password" inputmode="numeric" placeholder="••••">
+      <button class="nut" onclick="dangNhap()">Đăng nhập</button>
+      <p class="nho">Lần đầu đăng nhập, điện thoại sẽ ghi nhớ tài khoản cho các lần sau.</p>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH NHÂN VIÊN -->
+  <section id="mhNV" class="an">
+    <div class="tab"><button id="tabCC" class="on" onclick="moTab('CC')">Chấm công</button><button id="tabXP" onclick="moTab('XP')">Xin phép</button><button id="tabTC" onclick="moTab('TC')">Tăng ca</button></div>
+
+    <div id="khungCC">
+      <div class="the">
+        <div class="nho" style="text-align:center" id="xinChao"></div>
+        <div class="gio" id="dongHo">--:--:--</div>
+        <div class="ngay" id="ngayHN"></div>
+      </div>
+      <div class="the tt">
+        <div><b id="sVao">--:--</b><span>Giờ vào</span></div>
+        <div><b id="sRa">--:--</b><span>Giờ ra</span></div>
+        <div><b id="sGio">-</b><span>Giờ công</span></div>
+        <div><b id="sMuon">0/60</b><span>Phút muộn tháng</span></div>
+      </div>
+      <div class="tb chu" id="canhBaoMuon" style="display:none"></div>
+      <div class="the">
+        <div class="dk" id="dkViTri"><div class="icon">1</div><div class="nd"><b>Vị trí</b><span id="txtViTri">Đang lấy vị trí...</span></div><button onclick="layViTri()">Lấy lại</button></div>
+        <div class="dk" id="dkWifi"><div class="icon">2</div><div class="nd"><b>WiFi công ty</b><span id="txtWifi">Đang kiểm tra...</span></div><button onclick="layIp()">Kiểm tra</button></div>
+        <div class="dk" id="dkAnh"><div class="icon">3</div><div class="nd"><b>Ảnh khuôn mặt</b><span id="txtAnh">Chưa chụp</span></div><button onclick="chupAnh()">Chụp</button></div>
+        <img id="xemAnh" alt="Ảnh khuôn mặt">
+        <div class="hang">
+          <button class="nut vao" id="btnVao" onclick="cham('VAO')" disabled>CHẤM VÀO</button>
+          <button class="nut ra" id="btnRa" onclick="cham('RA')" disabled>CHẤM RA</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="khungXP" class="an">
+      <div class="the">
+        <b>Xin nghỉ phép / về sớm</b>
+        <p class="nho" id="txtPhep"></p>
+        <label>Loại đơn</label>
+        <select id="xpLoai" onchange="doiLoaiDon()"><option>Nghỉ phép năm</option><option>Nghỉ không lương</option><option>Đi muộn</option><option>Về sớm</option></select>
+        <div id="xpNghi">
+          <div class="hang">
+            <div><label>Từ ngày</label><input type="date" id="xpTu" onchange="doiLoaiDon(true)"></div>
+            <div><label>Đến ngày</label><input type="date" id="xpDen" onchange="doiLoaiDon()"></div>
+          </div>
+          <div id="xpBuoiBox"><label>Buổi</label><select id="xpBuoi"><option>Cả ngày</option><option>Buổi sáng</option><option>Buổi chiều</option></select></div>
+        </div>
+        <div id="xpVeSom" class="an">
+          <div class="hang">
+            <div><label>Ngày</label><input type="date" id="xpNgay"></div>
+            <div><label id="xpGioNhan">Giờ xin về</label><input type="time" id="xpGio" value="16:30"></div>
+          </div>
+        </div>
+        <label>Lý do</label><textarea id="xpLyDo" rows="3"></textarea>
+        <button class="nut" onclick="guiDon()">Gửi đơn</button>
+        <p class="nho">Đơn được sếp duyệt mới được tính có phép. Nghỉ, đi muộn, về sớm có phép không bị tính vi phạm trong bảng công.</p>
+      </div>
+      <div class="the"><b>Đơn của tôi</b><div id="dsDon"><p class="nho">Chưa có đơn.</p></div></div>
+    </div>
+
+    <div id="khungTC" class="an">
+      <div class="the">
+        <b>Đăng ký tăng ca</b>
+        <p class="nho">Giờ tăng ca chỉ được tính khi sếp duyệt phiếu. Hệ số: ngày thường (từ 16:30) ×1,5 · Thứ 7, Chủ nhật ×2 · Lễ tết ×3.</p>
+        <label>Ngày tăng ca</label><input type="date" id="tcNgay">
+        <div class="hang">
+          <div><label>Từ giờ</label><input type="time" id="tcTu" value="16:30"></div>
+          <div><label>Đến giờ</label><input type="time" id="tcDen" value="19:30"></div>
+        </div>
+        <label>Lý do / nội dung công việc</label><textarea id="tcLyDo" rows="3"></textarea>
+        <button class="nut" onclick="guiTangCa()">Gửi phiếu tăng ca</button>
+      </div>
+      <div class="the"><b>Phiếu của tôi</b><div id="dsTC"><p class="nho">Chưa có phiếu.</p></div></div>
+    </div>
+  </section>
+
+  <!-- CÀI ĐẶT VỊ TRÍ / WIFI CÔNG TY (link ?setup=1) -->
+  <section id="mhSetup" class="an">
+    <div class="the">
+      <b>Cài đặt vị trí & WiFi công ty</b>
+      <p class="nho">Đứng tại văn phòng công ty, điện thoại kết nối WiFi công ty (tắt 4G), rồi bấm Lưu.</p>
+      <div class="dk" id="dkViTri2"><div class="icon">1</div><div class="nd"><b>Vị trí hiện tại</b><span id="txtViTri2">Đang lấy...</span></div><button onclick="layViTri()">Lấy lại</button></div>
+      <div class="dk" id="dkWifi2"><div class="icon">2</div><div class="nd"><b>IP mạng hiện tại</b><span id="txtWifi2">Đang lấy...</span></div><button onclick="layIp()">Lấy lại</button></div>
+      <label><input type="checkbox" id="sLuuViTri" checked style="width:auto"> Lưu vị trí này làm vị trí công ty</label>
+      <label><input type="checkbox" id="sLuuIp" checked style="width:auto"> Thêm IP này vào danh sách WiFi công ty</label>
+      <label>Mật khẩu quản lý (xem ở sheet CauHinh)</label><input id="sMatKhau" type="password" inputmode="numeric">
+      <button class="nut" onclick="luuSetup()">Lưu cài đặt</button>
+    </div>
+  </section>
+</main>
+<div id="camBox" class="cam an">
+  <p><b>Chụp ảnh khuôn mặt</b></p>
+  <div class="cam-khung"><video id="camVideo" playsinline autoplay muted></video><div class="cam-oval"></div></div>
+  <p>Đưa khuôn mặt vào giữa khung rồi bấm Chụp.</p>
+  <div class="hang"><button class="nut phu" onclick="dongCamera()">Hủy</button><button class="nut" onclick="bamChup()">Chụp</button></div>
+</div>
+<div id="cho" class="cho-xu-ly an">Đang xử lý...</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxFJ3U3vLebz8VatS-axqLLBqV0R2OVp4tgJlUIkjFrAnGFbRtRoCIfrjz_WEoY_tewQw/exec';
+const CHE_DO = /[?&]setup=1/.test(location.search) ? 'setup' : '';
+let tk = null, congTy = null, viTri = null, ip = '', anh = null;
+
+function $(id) { return document.getElementById(id); }
+function luu(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function doc(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+async function goi(fn, ...a) {
+  let j;
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: a }) });
+    j = await r.json();
+  } catch (e) { throw new Error('Không kết nối được máy chủ chấm công. Kiểm tra mạng rồi thử lại.'); }
+  if (!j.ok) throw new Error(j.loi || 'Có lỗi xảy ra.');
+  return j.data;
+}
+function bao(msg, loai) { const t = $('thongBao'); t.textContent = msg; t.className = 'tb ' + (loai || 'ok'); window.scrollTo(0, 0); }
+function anBao() { $('thongBao').className = 'tb'; }
+function cho(b) { $('cho').classList.toggle('an', !b); }
+function hien(id) { ['mhDangNhap', 'mhNV', 'mhSetup'].forEach(x => $(x).classList.toggle('an', x !== id)); }
+function dat(id, trangThai, txt) { const e = $(id); e.classList.remove('ok', 'loi'); if (trangThai) e.classList.add(trangThai); }
+
+function kc(lat1, lon1, lat2, lon2) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const a = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/* ---------- Vị trí & IP ---------- */
+function layViTri() {
+  const txt = CHE_DO === 'setup' ? 'txtViTri2' : 'txtViTri', dk = CHE_DO === 'setup' ? 'dkViTri2' : 'dkViTri';
+  viTri = null; $(txt).textContent = 'Đang lấy vị trí...'; dat(dk); capNhatNut();
+  if (!navigator.geolocation) { $(txt).textContent = 'Điện thoại không hỗ trợ định vị.'; dat(dk, 'loi'); return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    viTri = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+    if (CHE_DO === 'setup') {
+      $(txt).textContent = viTri.lat.toFixed(6) + ', ' + viTri.lng.toFixed(6) + ' (sai số ±' + viTri.acc + ' m)';
+      dat(dk, viTri.acc <= 50 ? 'ok' : 'loi');
+      if (viTri.acc > 50) $(txt).textContent += ' – sai số lớn, nên ra gần cửa sổ và lấy lại';
+    } else if (congTy && congTy.viDo != null) {
+      const m = Math.round(kc(congTy.viDo, congTy.kinhDo, viTri.lat, viTri.lng));
+      const dat_ = m <= congTy.banKinh;
+      $(txt).textContent = 'Cách công ty ~' + m + ' m (cho phép ' + congTy.banKinh + ' m, sai số ±' + viTri.acc + ' m)';
+      dat(dk, dat_ ? 'ok' : 'loi');
+    } else {
+      $(txt).textContent = 'Công ty chưa cài vị trí – báo quản lý.'; dat(dk, 'loi');
+    }
+    capNhatNut();
+  }, e => {
+    $(txt).textContent = e.code === 1 ? 'Chưa cho phép truy cập vị trí. Hãy bật Vị trí và cho phép trình duyệt.' : 'Không lấy được vị trí, bấm Lấy lại.';
+    dat(dk, 'loi'); capNhatNut();
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+
+function layIp() {
+  const txt = CHE_DO === 'setup' ? 'txtWifi2' : 'txtWifi', dk = CHE_DO === 'setup' ? 'dkWifi2' : 'dkWifi';
+  ip = ''; $(txt).textContent = 'Đang kiểm tra...'; dat(dk); capNhatNut();
+  fetch('https://api.ipify.org?format=json').then(r => r.json()).then(j => {
+    ip = j.ip || '';
+    if (CHE_DO === 'setup') { $(txt).textContent = ip; dat(dk, 'ok'); }
+    else if (!congTy.canWifi) { $(txt).textContent = 'Không bắt buộc (IP ' + ip + ')'; dat(dk, 'ok'); }
+    else if (congTy.ipWifi.indexOf(ip) >= 0) { $(txt).textContent = 'Đang dùng WiFi công ty'; dat(dk, 'ok'); }
+    else { $(txt).textContent = 'Chưa kết nối WiFi công ty (hãy bật WiFi công ty, tắt 4G)'; dat(dk, 'loi'); }
+    capNhatNut();
+  }).catch(() => { $(txt).textContent = 'Không kiểm tra được mạng, bấm Kiểm tra lại.'; dat(dk, 'loi'); capNhatNut(); });
+}
+
+/* ---------- Ảnh ---------- */
+// Chỉ chụp trực tiếp bằng camera trước – không cho chọn ảnh có sẵn trong máy
+let luongCam = null;
+async function chupAnh() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    bao('Trình duyệt không mở được camera. Hãy mở link bằng Chrome (Android) hoặc Safari (iPhone), không mở trong Zalo.', 'loi'); return;
+  }
+  try {
+    luongCam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: false });
+    $('camVideo').srcObject = luongCam; $('camBox').classList.remove('an');
+  } catch (e) {
+    bao(e && e.name === 'NotAllowedError'
+      ? 'Chưa cho phép dùng Máy ảnh. Bấm biểu tượng ổ khóa / cài đặt trang trên thanh địa chỉ, cho phép Máy ảnh rồi bấm Chụp lại.'
+      : 'Không mở được camera trước. Hãy mở link bằng Chrome/Safari (không mở trong Zalo) rồi thử lại.', 'loi');
+  }
+}
+function dongCamera() {
+  if (luongCam) luongCam.getTracks().forEach(t => t.stop());
+  luongCam = null; $('camBox').classList.add('an');
+}
+function bamChup() {
+  const v = $('camVideo');
+  if (!v.videoWidth) return;
+  const tl = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * tl); c.height = Math.round(v.videoHeight * tl);
+  const g = c.getContext('2d');
+  g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(v, 0, 0, c.width, c.height); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#0008'; g.fillRect(0, c.height - 30, c.width, 30);
+  g.fillStyle = '#fff'; g.font = '16px Arial';
+  g.fillText((tk ? tk.ma + ' ' : '') + new Date().toLocaleString('vi-VN'), 8, c.height - 9);
+  anh = c.toDataURL('image/jpeg', 0.75);
+  dongCamera();
+  $('xemAnh').src = anh; $('xemAnh').style.display = 'block';
+  $('txtAnh').textContent = 'Đã chụp lúc ' + new Date().toLocaleTimeString('vi-VN'); dat('dkAnh', 'ok');
+  capNhatNut();
+}
+
+function capNhatNut() {
+  if (CHE_DO === 'setup') return;
+  const du = !!(viTri && anh);
+  $('btnVao').disabled = !du; $('btnRa').disabled = !du;
+}
+
+/* ---------- Đăng nhập ---------- */
+async function dangNhap(ma, pin) {
+  ma = ma || $('iMa').value.trim(); pin = pin || $('iPin').value.trim();
+  if (!ma || !pin) { bao('Nhập mã nhân viên và mã PIN.', 'loi'); return; }
+  cho(true);
+  try {
+    const kq = await goi('dangNhap', ma, pin);
+    tk = { ma: kq.nv.ma, pin: pin, ten: kq.nv.ten }; congTy = kq.congTy;
+    luu('cfm_ma', tk.ma); luu('cfm_pin', pin);
+    $('xinChao').textContent = 'Xin chào, ' + tk.ten + ' (' + tk.ma + ')';
+    hienHomNay(kq.homNay); hienTC(kq.tangCa); hienDon(kq.don); hienPhep(kq.phep); hienMuon(kq.muonThang);
+    hien('mhNV'); $('btnThoat').classList.remove('an'); anBao();
+    layViTri(); layIp();
+  } catch (e) { bao(e.message || String(e), 'loi'); hien('mhDangNhap'); }
+  cho(false);
+}
+function dangXuat() { luu('cfm_ma', null); luu('cfm_pin', null); location.reload(); }
+
+function hienMuon(m) {
+  if (!m) return;
+  $('sMuon').textContent = m.phut + '/' + m.gioiHan;
+  $('sMuon').style.color = m.vuot ? 'var(--loi)' : (m.phut > m.gioiHan * 0.7 ? '#b06000' : '');
+  const cb = $('canhBaoMuon');
+  if (m.vuot) { cb.textContent = 'Tổng đi muộn tháng này ' + m.phut + ' phút, vượt ' + m.gioiHan + ' phút: tháng này bị trừ ' + String(m.tru).replace('.', ',') + ' ngày công.'; cb.style.display = 'block'; }
+  else if (m.phut > m.gioiHan * 0.7) { cb.textContent = 'Lưu ý: tháng này đã đi muộn ' + m.phut + ' phút. Vượt ' + m.gioiHan + ' phút sẽ bị trừ ' + String(m.tru).replace('.', ',') + ' ngày công.'; cb.style.display = 'block'; }
+  else cb.style.display = 'none';
+}
+function hienHomNay(h) {
+  $('ngayHN').textContent = h.thu + ', ' + h.ngay;
+  $('sVao').textContent = h.vao ? h.vao.substring(0, 5) : '--:--';
+  $('sRa').textContent = h.ra ? h.ra.substring(0, 5) : '--:--';
+  $('sGio').textContent = h.gioCong === '' || h.gioCong == null ? '-' : h.gioCong;
+}
+
+/* ---------- Chấm công ---------- */
+async function cham(loai) {
+  if (!viTri || !anh) return;
+  if (loai === 'RA' && $('sRa').textContent !== '--:--' && !confirmLai()) return;
+  cho(true);
+  try {
+    const kq = await goi('chamCong', { ma: tk.ma, pin: tk.pin, loai, lat: viTri.lat, lng: viTri.lng, acc: viTri.acc, ip, anh });
+    bao(kq.thongBao, /muộn|sớm|Lưu ý/.test(kq.thongBao) ? 'chu' : 'ok');
+    hienHomNay(kq.homNay); hienMuon(kq.muonThang);
+    anh = null; $('xemAnh').style.display = 'none'; $('txtAnh').textContent = 'Chưa chụp'; dat('dkAnh'); capNhatNut();
+  } catch (e) { bao(e.message || String(e), 'loi'); }
+  cho(false);
+}
+let daXacNhan = false;
+function confirmLai() {
+  // Không dùng hộp thoại confirm: bấm CHẤM RA lần 2 trong 5 giây để ghi đè giờ ra
+  if (daXacNhan) { daXacNhan = false; return true; }
+  daXacNhan = true; setTimeout(() => daXacNhan = false, 5000);
+  bao('Bạn đã chấm RA hôm nay. Bấm CHẤM RA thêm lần nữa để cập nhật giờ ra mới.', 'chu');
+  return false;
+}
+
+/* ---------- Tăng ca ---------- */
+function moTab(t) {
+  ['CC', 'XP', 'TC'].forEach(x => { $('khung' + x).classList.toggle('an', t !== x); $('tab' + x).classList.toggle('on', t === x); });
+  anBao();
+}
+
+/* ---------- Đơn xin phép ---------- */
+function doiLoaiDon(doiTu) {
+  const loai = $('xpLoai').value, theoGio = loai === 'Về sớm' || loai === 'Đi muộn';
+  $('xpNghi').classList.toggle('an', theoGio); $('xpVeSom').classList.toggle('an', !theoGio);
+  if (theoGio && doiLoaiDon.loaiTruoc !== loai) {
+    $('xpGioNhan').textContent = loai === 'Đi muộn' ? 'Giờ xin vào' : 'Giờ xin về';
+    $('xpGio').value = loai === 'Đi muộn' ? '09:30' : '16:30';
+  }
+  doiLoaiDon.loaiTruoc = loai;
+  if (doiTu && (!$('xpDen').value || $('xpDen').value < $('xpTu').value)) $('xpDen').value = $('xpTu').value;
+  const motNgay = !$('xpDen').value || $('xpDen').value === $('xpTu').value;
+  $('xpBuoiBox').classList.toggle('an', !motNgay);
+}
+function hienPhep(p) {
+  if (!p) return;
+  $('txtPhep').textContent = !p.tong
+    ? 'Bạn chưa có ngày phép năm ' + p.nam + '. Khi cần nghỉ, hãy chọn "Nghỉ không lương".'
+    : 'Phép năm ' + p.nam + ': đã dùng ' + p.daDung + '/' + p.tong + ' ngày, còn ' + p.conLai + ' ngày' +
+      (p.choDuyet ? ' (' + p.choDuyet + ' ngày đang chờ duyệt)' : '') + '.';
+}
+function hienDon(ds) {
+  if (!ds || !ds.length) { $('dsDon').innerHTML = '<p class="nho">Chưa có đơn.</p>'; return; }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('dsDon').innerHTML = ds.map(d => {
+    const c = d.trangThai === 'Đã duyệt' ? 'duyet' : d.trangThai === 'Từ chối' ? 'tc' : 'cho';
+    const chiTiet = d.loai === 'Về sớm' ? d.tu + ', về lúc ' + d.gioVe
+      : d.loai === 'Đi muộn' ? d.tu + ', vào lúc ' + d.gioVe
+      : (d.tu === d.den ? d.tu + (d.buoi && d.buoi !== 'Cả ngày' ? ', ' + d.buoi.toLowerCase() : '') : d.tu + ' – ' + d.den) + ' (' + d.soNgay + ' ngày)';
+    return '<div class="phieu"><div>' + esc(d.loai) + '<br><span class="nho">' + esc(chiTiet) + '</span></div>' +
+           '<div><span class="nhan ' + c + '">' + esc(d.trangThai || 'Chờ duyệt') + '</span></div></div>';
+  }).join('');
+}
+async function guiDon() {
+  const theoGio = $('xpLoai').value === 'Về sớm' || $('xpLoai').value === 'Đi muộn';
+  const p = { ma: tk.ma, pin: tk.pin, loai: $('xpLoai').value, lyDo: $('xpLyDo').value };
+  if (theoGio) { p.tuNgay = $('xpNgay').value; p.gio = $('xpGio').value; }
+  else { p.tuNgay = $('xpTu').value; p.denNgay = $('xpDen').value || $('xpTu').value; p.buoi = $('xpBuoi').value; }
+  cho(true);
+  try {
+    const kq = await goi('guiDon', p);
+    bao(kq.thongBao, 'ok'); hienDon(kq.don); hienPhep(kq.phep); $('xpLyDo').value = '';
+  } catch (e) { bao(e.message || String(e), 'loi'); }
+  cho(false);
+}
+function hienTC(ds) {
+  if (!ds || !ds.length) { $('dsTC').innerHTML = '<p class="nho">Chưa có phiếu.</p>'; return; }
+  $('dsTC').innerHTML = ds.map(p => {
+    const c = p.trangThai === 'Đã duyệt' ? 'duyet' : p.trangThai === 'Từ chối' ? 'tc' : 'cho';
+    const hs = p.heSo ? ', ' + String(p.loaiNgay || '').toLowerCase() + ' ×' + String(p.heSo).replace('.', ',') : '';
+    return '<div class="phieu"><div>' + p.ngay + '<br><span class="nho">' + p.tu + '–' + p.den + ' (' + p.soGio + ' giờ' + hs + ')</span></div>' +
+           '<div><span class="nhan ' + c + '">' + (p.trangThai || 'Chờ duyệt') + '</span></div></div>';
+  }).join('');
+}
+async function guiTangCa() {
+  cho(true);
+  try {
+    const kq = await goi('guiTangCa', { ma: tk.ma, pin: tk.pin, ngay: $('tcNgay').value, tu: $('tcTu').value, den: $('tcDen').value, lyDo: $('tcLyDo').value });
+    bao(kq.thongBao, 'ok'); hienTC(kq.tangCa); $('tcLyDo').value = '';
+  } catch (e) { bao(e.message || String(e), 'loi'); }
+  cho(false);
+}
+
+/* ---------- Cài đặt công ty ---------- */
+async function luuSetup() {
+  cho(true);
+  try {
+    const msg = await goi('luuViTriCongTy', { matKhau: $('sMatKhau').value, luuViTri: $('sLuuViTri').checked, luuIp: $('sLuuIp').checked,
+                                              lat: viTri && viTri.lat, lng: viTri && viTri.lng, ip });
+    bao(msg, 'ok');
+  } catch (e) { bao(e.message || String(e), 'loi'); }
+  cho(false);
+}
+
+/* ---------- Khởi động ---------- */
+setInterval(() => { $('dongHo').textContent = new Date().toLocaleTimeString('vi-VN', { hour12: false }); }, 1000);
+(function () {
+  const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  ['tcNgay', 'xpTu', 'xpDen', 'xpNgay'].forEach(id => $(id).value = iso);
+  if (CHE_DO === 'setup') { hien('mhSetup'); layViTri(); layIp(); return; }
+  const ma = doc('cfm_ma'), pin = doc('cfm_pin');
+  if (ma && pin) dangNhap(ma, pin); else hien('mhDangNhap');
+})();
+</script>
+</body>
+</html>
