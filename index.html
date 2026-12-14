@@ -3,6 +3,14 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CFM Chấm công</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4e79">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CFM Chấm công">
 <meta charset="utf-8">
 <style>
   :root { --xanh:#1f4e79; --xanh2:#2e75b6; --ok:#1e8e3e; --loi:#d93025; --vang:#f9ab00; --nen:#f2f5f9; --the:#fff; --chu:#1d2733; --phu:#5f6b7a; }
@@ -87,7 +95,7 @@
       <div class="the">
         <div class="dk" id="dkViTri"><div class="icon">1</div><div class="nd"><b>Vị trí</b><span id="txtViTri">Đang lấy vị trí...</span></div><button onclick="layViTri()">Lấy lại</button></div>
         <div class="dk" id="dkWifi"><div class="icon">2</div><div class="nd"><b>WiFi công ty</b><span id="txtWifi">Đang kiểm tra...</span></div><button onclick="layIp()">Kiểm tra</button></div>
-        <div class="dk" id="dkAnh"><div class="icon">3</div><div class="nd"><b>Ảnh khuôn mặt</b><span id="txtAnh">Chưa chụp</span></div><button onclick="chupAnh()">Chụp</button></div>
+        <div class="dk" id="dkAnh" style="display:none"><div class="icon">3</div><div class="nd"><b>Ảnh khuôn mặt</b><span id="txtAnh">Chưa chụp</span></div><button onclick="chupAnh()">Chụp</button></div>
         <img id="xemAnh" alt="Ảnh khuôn mặt">
         <div class="hang">
           <button class="nut vao" id="btnVao" onclick="cham('VAO')" disabled>CHẤM VÀO</button>
@@ -166,6 +174,7 @@ const CHE_DO = /[?&]setup=1/.test(location.search) ? 'setup' : '';
 let tk = null, congTy = null, viTri = null, ip = '', anh = null;
 
 function $(id) { return document.getElementById(id); }
+function idMay() { let m = doc('cfm_may'); if (!m) { m = 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); luu('cfm_may', m); } return m; }
 function luu(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
 function doc(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 async function goi(fn, ...a) {
@@ -268,7 +277,7 @@ function bamChup() {
 
 function capNhatNut() {
   if (CHE_DO === 'setup') return;
-  const du = !!(viTri && anh);
+  const du = !!viTri;
   $('btnVao').disabled = !du; $('btnRa').disabled = !du;
 }
 
@@ -308,11 +317,11 @@ function hienHomNay(h) {
 
 /* ---------- Chấm công ---------- */
 async function cham(loai) {
-  if (!viTri || !anh) return;
+  if (!viTri) return;
   if (loai === 'RA' && $('sRa').textContent !== '--:--' && !confirmLai()) return;
   cho(true);
   try {
-    const kq = await goi('chamCong', { ma: tk.ma, pin: tk.pin, loai, lat: viTri.lat, lng: viTri.lng, acc: viTri.acc, ip, anh });
+    const kq = await goi('chamCong', { ma: tk.ma, pin: tk.pin, loai, lat: viTri.lat, lng: viTri.lng, acc: viTri.acc, ip, anh, may: idMay() });
     bao(kq.thongBao, /muộn|sớm|Lưu ý/.test(kq.thongBao) ? 'chu' : 'ok');
     hienHomNay(kq.homNay); hienMuon(kq.muonThang);
     anh = null; $('xemAnh').style.display = 'none'; $('txtAnh').textContent = 'Chưa chụp'; dat('dkAnh'); capNhatNut();
@@ -417,5 +426,6 @@ setInterval(() => { $('dongHo').textContent = new Date().toLocaleTimeString('vi-
   if (ma && pin) dangNhap(ma, pin); else hien('mhDangNhap');
 })();
 </script>
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
 </body>
 </html>
